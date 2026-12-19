@@ -1,0 +1,982 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Greenpark River View Restaurant — Interactive Menu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#061410',
+            emeraldCard: '#0c211b',
+            emeraldHover: '#112c24',
+            emeraldElevated: '#14332a',
+            gold: '#d4af37',
+            goldSoft: '#e8cf7a',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar hiding & subtle visual polish */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #0e2d24 0%, #061410 48%, #040d0a 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Dietary indicator dot */
+    .diet-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid currentColor;
+      flex-shrink: 0;
+    }
+    .diet-dot::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: currentColor;
+    }
+  </style>
+</head>
+<body class="font-sans text-[#f3f6f4] min-h-screen pb-28 leading-relaxed selection:bg-gold/30 selection:text-goldSoft">
+
+  <!-- Hero Header -->
+  <header class="relative px-5 pt-9 pb-6 text-center border-b border-gold/20 bg-gradient-to-b from-[#103026]/75 to-[#061410]/95 overflow-hidden">
+    <!-- Subtle top radial glow -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[140%] h-56 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.16),transparent_70%)]"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-gold/25 bg-gold/10 text-goldSoft text-[11px] font-semibold tracking-widest uppercase mb-3">
+        <span>Sharavathi River View · Honnavar</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-wide text-white leading-tight">
+        Greenpark <span class="text-gold">River View</span>
+      </h1>
+
+      <p class="text-[#9eb3aa] text-sm sm:text-[15px] mt-2 max-w-lg mx-auto">
+        Coastal seafood, tandoor, biryani &amp; global classics — browse all 16 menu pages and send your order directly to our kitchen.
+      </p>
+
+      <!-- Dining Area Selector Chips -->
+      <div id="tableBar" class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span class="text-[11px] text-[#9eb3aa] uppercase tracking-wider mr-1 font-medium">Dining Area:</span>
+        <button type="button" class="table-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer" data-table="River Deck">River Deck</button>
+        <button type="button" class="table-chip px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 cursor-pointer" data-table="Garden Lawn">Garden Lawn</button>
+        <button type="button" class="table-chip px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 cursor-pointer" data-table="Main AC Hall">Main AC Hall</button>
+        <button type="button" class="table-chip px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 cursor-pointer" data-table="Family Gazebo">Family Gazebo</button>
+        <button type="button" class="table-chip px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 cursor-pointer" data-table="Takeaway">Takeaway</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Controls Bar -->
+  <div class="sticky top-0 z-40 bg-[#061410]/90 backdrop-blur-md border-b border-gold/20 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-col gap-2.5">
+      <!-- Search & Veg Toggle Row -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-goldSoft absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search biryani, tandoori, pizza, prawns..."
+            autocomplete="off"
+            class="w-full bg-emeraldCard border border-gold/20 focus:border-gold rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-[#6f867c] outline-none transition-colors"
+          />
+        </div>
+
+        <button
+          id="vegToggle"
+          type="button"
+          class="inline-flex items-center gap-2 bg-emeraldCard border border-gold/20 text-[#f3f6f4] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
+        >
+          <span class="diet-dot text-green-500"></span>
+          <span>Veg Only</span>
+        </button>
+      </div>
+
+      <!-- Horizontally Scrollable Category Filter Pills -->
+      <div id="categoryStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Main Menu Container -->
+  <main id="menuContainer" class="max-w-5xl mx-auto px-4 mt-6"></main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div
+    id="cartBar"
+    class="fixed left-1/2 bottom-4 -translate-x-1/2 translate-y-32 w-[calc(100%-32px)] max-w-xl bg-gradient-to-br from-[#123429] to-[#0b221b] border border-gold rounded-2xl px-4 py-3 flex items-center justify-between shadow-2xl z-50 transition-transform duration-300 ease-out cursor-pointer"
+  >
+    <div>
+      <strong id="cartCountLabel" class="block text-sm sm:text-base text-white font-bold">0 items selected</strong>
+      <span id="cartTotalLabel" class="text-xs text-goldSoft">₹0 · River Deck</span>
+    </div>
+    <div class="bg-gold text-emeraldDeep px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow">
+      View Order →
+    </div>
+  </div>
+
+  <!-- Cart Drawer Backdrop -->
+  <div
+    id="drawerBackdrop"
+    class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <!-- Slide-Up Cart Drawer Modal -->
+  <aside
+    id="cartDrawer"
+    aria-hidden="true"
+    class="fixed left-1/2 bottom-0 -translate-x-1/2 translate-y-full w-full max-w-lg max-h-[85vh] bg-[#0b1f19] border-t border-x border-gold/40 rounded-t-3xl z-50 flex flex-col transition-transform duration-300 ease-out shadow-2xl"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-gold/20 flex items-center justify-between">
+      <h3 class="font-serif text-2xl font-bold text-goldSoft">Your Table Order</h3>
+      <button
+        id="closeDrawer"
+        type="button"
+        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm transition-colors cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Drawer Items List -->
+    <div id="cartItemsList" class="px-5 py-3 overflow-y-auto flex-1"></div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 pt-4 pb-6 border-t border-gold/20 bg-[#081813] rounded-b-none">
+      <input
+        type="text"
+        id="orderNote"
+        placeholder="Special instructions (e.g., less spicy, extra raita)..."
+        class="w-full bg-emeraldCard border border-gold/20 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#6f867c] outline-none mb-3"
+      />
+
+      <div class="flex items-center justify-between mb-3.5">
+        <span class="text-sm font-semibold text-[#d6e2dc]">
+          Estimated Total (<span id="drawerTableName" class="text-goldSoft">River Deck</span>)
+        </span>
+        <span id="drawerTotal" class="text-xl font-bold text-goldSoft">₹0</span>
+      </div>
+
+      <button
+        id="whatsappBtn"
+        type="button"
+        class="w-full bg-[#25d366] hover:bg-[#22c35e] active:scale-[0.99] text-[#052010] font-bold py-3.5 px-4 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg"
+      >
+        <span>Send Order on WhatsApp</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Application Logic -->
+  <script>
+    // Replace with Greenpark River View Restaurant's official WhatsApp number (with country code, no +)
+    const WHATSAPP_NUMBER = "919999999999";
+
+    // Complete 10-Section Menu Data
+    const MENU_DATA = [
+      {
+        category: "Sides & Momos",
+        page: "Pg 2",
+        items: [
+          {
+            id: "m1",
+            name: "River View Special Salad",
+            veg: true,
+            desc: "Crisp seasonal greens with house dressing",
+            variants: [{ label: "Regular", price: 250 }]
+          },
+          {
+            id: "m2",
+            name: "Veg / Cheese Momo",
+            veg: true,
+            desc: "Served steamed or crispy fried with red chutney",
+            variants: [
+              { label: "Veg", price: 200 },
+              { label: "Cheese", price: 260 }
+            ]
+          },
+          {
+            id: "m3",
+            name: "Chicken / Prawns Momo",
+            veg: false,
+            desc: "Juicy dumplings steamed or fried",
+            variants: [
+              { label: "Chicken", price: 280 },
+              { label: "Prawns", price: 400 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Pizza",
+        page: "Pg 3",
+        items: [
+          {
+            id: "p1",
+            name: "Margherita Pizza",
+            veg: true,
+            desc: "Classic tomato sauce, mozzarella & fresh basil",
+            variants: [
+              { label: "Medium", price: 290 },
+              { label: "Large", price: 360 }
+            ]
+          },
+          {
+            id: "p2",
+            name: "Greenpark Special Veg Pizza",
+            veg: true,
+            desc: "Loaded garden veggies, olives, jalapeños & extra cheese",
+            variants: [
+              { label: "Medium", price: 390 },
+              { label: "Large", price: 490 }
+            ]
+          },
+          {
+            id: "p3",
+            name: "BBQ / Chicken Tikka Pizza",
+            veg: false,
+            desc: "Smoky tandoor or BBQ chicken chunks with onions",
+            variants: [
+              { label: "Medium", price: 350 },
+              { label: "Large", price: 450 }
+            ]
+          },
+          {
+            id: "p4",
+            name: "Greenpark Special Chicken Pizza",
+            veg: false,
+            desc: "Signature double-loaded spiced chicken & herbs",
+            variants: [
+              { label: "Medium", price: 450 },
+              { label: "Large", price: 550 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Pasta, Burgers & Soup",
+        page: "Pg 4",
+        items: [
+          {
+            id: "pa1",
+            name: "Penne / Spaghetti / Macaroni",
+            veg: true,
+            desc: "Choice of Red Arrabbiata, White Alfredo, Pink or Pesto",
+            variants: [
+              { label: "Veg", price: 300 },
+              { label: "Chicken", price: 350 }
+            ]
+          },
+          {
+            id: "pa2",
+            name: "Veg / Cheese Burger",
+            veg: true,
+            desc: "Crispy patty with lettuce, tomato & house mayo",
+            variants: [
+              { label: "Classic Veg", price: 120 },
+              { label: "Veg Cheese", price: 150 }
+            ]
+          },
+          {
+            id: "pa3",
+            name: "Chicken / Cheese Burger",
+            veg: false,
+            desc: "Grilled or crispy chicken fillet in toasted brioche bun",
+            variants: [
+              { label: "Chicken", price: 200 },
+              { label: "Chicken Cheese", price: 250 }
+            ]
+          },
+          {
+            id: "pa4",
+            name: "Chicken Manchow Soup",
+            veg: false,
+            desc: "Hot & spicy Indo-Chinese soup topped with crispy noodles",
+            variants: [{ label: "Bowl", price: 150 }]
+          },
+          {
+            id: "pa5",
+            name: "Mutton Paya Shorba",
+            veg: false,
+            desc: "Slow-simmered aromatic spiced mutton broth",
+            variants: [{ label: "Bowl", price: 250 }]
+          }
+        ]
+      },
+      {
+        category: "Chinese Starters",
+        page: "Pg 5–6",
+        items: [
+          {
+            id: "c1",
+            name: "Gobi Manchurian / Chilly",
+            veg: true,
+            desc: "Wok-tossed cauliflower florets in garlic-soy glaze",
+            variants: [
+              { label: "Manchurian / Chilly", price: 180 },
+              { label: "Pepper Dry / Gobi-65", price: 190 }
+            ]
+          },
+          {
+            id: "c2",
+            name: "Paneer Manchurian / Chilly",
+            veg: true,
+            desc: "Soft cottage cheese cubes tossed with bell peppers",
+            variants: [{ label: "Regular", price: 280 }]
+          },
+          {
+            id: "c3",
+            name: "Chicken Lollipop / Drums of Heaven",
+            veg: false,
+            desc: "Crisp fried wings dry or tossed in Schezwan sauce",
+            variants: [
+              { label: "Lollipop", price: 300 },
+              { label: "Drums of Heaven", price: 350 }
+            ]
+          },
+          {
+            id: "c4",
+            name: "Mountain Chilli Prawns",
+            veg: false,
+            desc: "Fiery wok-tossed coastal prawns with roasted chillies",
+            variants: [{ label: "Regular", price: 600 }]
+          },
+          {
+            id: "c5",
+            name: "Stone Crab Special",
+            veg: false,
+            desc: "Whole fresh crab wok-tossed in signature chef masala",
+            variants: [{ label: "Regular", price: 900 }]
+          }
+        ]
+      },
+      {
+        category: "Tandoor",
+        page: "Pg 7",
+        items: [
+          {
+            id: "t1",
+            name: "Chicken Tandoori",
+            veg: false,
+            desc: "Charcoal-roasted chicken marinated in yogurt & Kashmiri spice",
+            variants: [
+              { label: "Half", price: 350 },
+              { label: "Full", price: 600 }
+            ]
+          },
+          {
+            id: "t2",
+            name: "Chicken Tikka / Hariyali Tikka",
+            veg: false,
+            desc: "Boneless charcoal-grilled morsels served with mint chutney",
+            variants: [
+              { label: "Tikka", price: 360 },
+              { label: "Hariyali", price: 360 }
+            ]
+          },
+          {
+            id: "t3",
+            name: "Paneer Tikka",
+            veg: true,
+            desc: "Smoky skewered paneer, capsicum & onion",
+            variants: [{ label: "Regular", price: 400 }]
+          },
+          {
+            id: "t4",
+            name: "Mushroom Tikka",
+            veg: true,
+            desc: "Char-grilled spiced button mushrooms",
+            variants: [{ label: "Regular", price: 350 }]
+          }
+        ]
+      },
+      {
+        category: "Coastal Seafood",
+        page: "Pg 8",
+        items: [
+          {
+            id: "sf1",
+            name: "Anjal / Pomfret / Kaane Fresh Catch",
+            veg: false,
+            desc: "Choice of Tawa Fry, Rawa Fry, Masala Fry, Tandoori, Curry or Ghee Roast (Market Price)",
+            variants: [
+              { label: "Tawa/Rawa Fry Est.", price: 450 },
+              { label: "Ghee Roast Est.", price: 550 }
+            ]
+          },
+          {
+            id: "sf2",
+            name: "Prawns / Crab Coastal Special",
+            veg: false,
+            desc: "Authentic Honnavar-style Ghee Roast, Masala Fry or Curry (Market Price)",
+            variants: [
+              { label: "Prawns Est.", price: 520 },
+              { label: "Crab Est.", price: 650 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Continental & Mexican",
+        page: "Pg 9",
+        items: [
+          {
+            id: "mx1",
+            name: "French Fries",
+            veg: true,
+            desc: "Golden crispy potato fries",
+            variants: [
+              { label: "Classic", price: 180 },
+              { label: "Peri Peri", price: 210 },
+              { label: "Cheesy", price: 240 }
+            ]
+          },
+          {
+            id: "mx2",
+            name: "Loaded Nachos",
+            veg: true,
+            desc: "Tortilla chips with salsa, sour cream & melted cheese",
+            variants: [
+              { label: "Veg", price: 200 },
+              { label: "Chicken", price: 260 }
+            ]
+          },
+          {
+            id: "mx3",
+            name: "Tacos / Burrito",
+            veg: true,
+            desc: "Spiced beans, fresh salsa & choice of filling",
+            variants: [
+              { label: "Veg", price: 260 },
+              { label: "Chicken", price: 350 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Breads & Gravies",
+        page: "Pg 10–11",
+        items: [
+          {
+            id: "b1",
+            name: "Tandoori Roti / Naan",
+            veg: true,
+            desc: "Freshly baked in clay tandoor",
+            variants: [
+              { label: "Roti", price: 30 },
+              { label: "Plain Naan", price: 55 },
+              { label: "Butter Naan", price: 70 },
+              { label: "Garlic Naan", price: 90 },
+              { label: "Cheese Garlic Naan", price: 150 }
+            ]
+          },
+          {
+            id: "b2",
+            name: "Chicken Ghee Roast",
+            veg: false,
+            desc: "Kundapura-style roasted red chilli & pure ghee specialty",
+            variants: [{ label: "Regular", price: 540 }]
+          },
+          {
+            id: "b3",
+            name: "Butter Chicken / Chicken Sukka",
+            veg: false,
+            desc: "Rich makhani gravy or coastal coconut dry sukka",
+            variants: [
+              { label: "Chicken Sukka", price: 300 },
+              { label: "Butter Chicken", price: 330 }
+            ]
+          },
+          {
+            id: "b4",
+            name: "Mutton Sukka / Sagoti",
+            veg: false,
+            desc: "Tender slow-cooked mutton in traditional coastal masala",
+            variants: [
+              { label: "Sagoti", price: 360 },
+              { label: "Mutton Sukka", price: 450 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Biryani & Rice",
+        page: "Pg 12",
+        items: [
+          {
+            id: "br1",
+            name: "Classic Dum Biryani",
+            veg: true,
+            desc: "Fragrant basmati rice slow-cooked with whole spices & raita",
+            variants: [
+              { label: "Veg", price: 170 },
+              { label: "Egg", price: 180 },
+              { label: "Chicken", price: 200 }
+            ]
+          },
+          {
+            id: "br2",
+            name: "Chicken Tikka / Matka Biryani",
+            veg: false,
+            desc: "Smoky tikka pieces or clay-pot sealed dum biryani",
+            variants: [
+              { label: "Tikka", price: 270 },
+              { label: "Matka", price: 320 }
+            ]
+          },
+          {
+            id: "br3",
+            name: "Bamboo Biryani",
+            veg: false,
+            desc: "Slow-steamed inside natural bamboo hollow for earthy aroma",
+            variants: [
+              { label: "Chicken", price: 620 },
+              { label: "Mutton", price: 1070 }
+            ]
+          },
+          {
+            id: "br4",
+            name: "Family Bucket Biryani",
+            veg: false,
+            desc: "Generous group portion with raita & salan",
+            variants: [
+              { label: "Chicken Bucket", price: 970 },
+              { label: "Mutton Bucket", price: 1670 }
+            ]
+          }
+        ]
+      },
+      {
+        category: "Drinks & Desserts",
+        page: "Pg 13–14",
+        items: [
+          {
+            id: "d1",
+            name: "Fresh Juices & Sodas",
+            veg: true,
+            desc: "Chilled seasonal refreshments",
+            variants: [
+              { label: "Lemon Juice", price: 60 },
+              { label: "Fresh Lime Soda", price: 80 },
+              { label: "Fresh Juice", price: 130 },
+              { label: "Big Jug Soda", price: 380 }
+            ]
+          },
+          {
+            id: "d2",
+            name: "Milkshakes & Mocktails",
+            veg: true,
+            desc: "Hand-crafted coolers and thick shakes",
+            variants: [
+              { label: "Virgin Mojito", price: 170 },
+              { label: "Oreo Shake", price: 210 },
+              { label: "Special Mocktail", price: 220 }
+            ]
+          },
+          {
+            id: "d3",
+            name: "Desserts & Ice Creams",
+            veg: true,
+            desc: "Coastal favorites to finish your meal",
+            variants: [
+              { label: "Gulab Jamun", price: 90 },
+              { label: "Gadbad Ice Cream", price: 220 },
+              { label: "Royal Falooda", price: 280 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Application State
+    let selectedTable = "River Deck";
+    let activeCategory = "All";
+    let vegOnly = false;
+    let searchQuery = "";
+    const selectedVariants = {}; // itemId -> variantIndex
+    const cart = {}; // `${itemId}_${variantIndex}` -> { item, variant, qty }
+
+    // DOM References
+    const tableBar = document.getElementById("tableBar");
+    const categoryStrip = document.getElementById("categoryStrip");
+    const menuContainer = document.getElementById("menuContainer");
+    const searchInput = document.getElementById("searchInput");
+    const vegToggle = document.getElementById("vegToggle");
+    const cartBar = document.getElementById("cartBar");
+    const cartCountLabel = document.getElementById("cartCountLabel");
+    const cartTotalLabel = document.getElementById("cartTotalLabel");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartItemsList = document.getElementById("cartItemsList");
+    const drawerTotal = document.getElementById("drawerTotal");
+    const drawerTableName = document.getElementById("drawerTableName");
+    const closeDrawer = document.getElementById("closeDrawer");
+    const whatsappBtn = document.getElementById("whatsappBtn");
+    const orderNote = document.getElementById("orderNote");
+
+    // Check URL parameter ?table=...
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("table")) {
+      selectedTable = urlParams.get("table");
+    }
+
+    // Update Dining Area Chip Styles
+    function updateTableChipsUI() {
+      document.querySelectorAll(".table-chip").forEach(chip => {
+        const isSelected = chip.dataset.table.toLowerCase() === selectedTable.toLowerCase();
+        if (isSelected) {
+          chip.className = "table-chip active px-3.5 py-1.5 rounded-full text-xs font-bold border border-gold bg-gold text-emeraldDeep transition-all duration-200 cursor-pointer";
+        } else {
+          chip.className = "table-chip px-3.5 py-1.5 rounded-full text-xs font-medium border border-gold/20 bg-white/5 text-[#9eb3aa] hover:border-gold hover:text-white transition-all duration-200 cursor-pointer";
+        }
+      });
+      drawerTableName.textContent = selectedTable;
+      renderCartUI();
+    }
+
+    tableBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".table-chip");
+      if (!btn) return;
+      selectedTable = btn.dataset.table;
+      updateTableChipsUI();
+    });
+
+    // Render Category Pills
+    function renderCategories() {
+      const categories = ["All", ...MENU_DATA.map(s => s.category)];
+      categoryStrip.innerHTML = categories.map(cat => {
+        const isActive = activeCategory === cat;
+        const classes = isActive
+          ? "bg-gradient-to-br from-gold to-[#b99124] text-emeraldDeep border-transparent font-bold"
+          : "bg-transparent text-[#9eb3aa] border-gold/20 hover:border-goldSoft hover:text-white font-semibold";
+        return `<button type="button" class="cat-pill px-3.5 py-1.5 rounded-full text-xs border whitespace-nowrap transition-all cursor-pointer ${classes}" data-cat="${cat}">${cat}</button>`;
+      }).join("");
+    }
+
+    categoryStrip.addEventListener("click", (e) => {
+      const pill = e.target.closest(".cat-pill");
+      if (!pill) return;
+      activeCategory = pill.dataset.cat;
+      renderCategories();
+      renderMenu();
+    });
+
+    // Search & Veg Only Filters
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderMenu();
+    });
+
+    vegToggle.addEventListener("click", () => {
+      vegOnly = !vegOnly;
+      if (vegOnly) {
+        vegToggle.classList.add("bg-green-500/20", "border-green-500", "text-green-300");
+        vegToggle.classList.remove("bg-emeraldCard", "border-gold/20", "text-[#f3f6f4]");
+      } else {
+        vegToggle.classList.remove("bg-green-500/20", "border-green-500", "text-green-300");
+        vegToggle.classList.add("bg-emeraldCard", "border-gold/20", "text-[#f3f6f4]");
+      }
+      renderMenu();
+    });
+
+    // Cart Helpers
+    function getCartKey(itemId, vIdx) {
+      return `${itemId}_${vIdx}`;
+    }
+
+    function findItemById(id) {
+      for (const sec of MENU_DATA) {
+        const found = sec.items.find(i => i.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function updateCart(item, vIdx, delta) {
+      if (!item) return;
+      const key = getCartKey(item.id, vIdx);
+      if (!cart[key]) {
+        if (delta <= 0) return;
+        cart[key] = { item, variant: item.variants[vIdx], qty: 0 };
+      }
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) {
+        delete cart[key];
+      }
+      renderMenu();
+      renderCartUI();
+    }
+
+    // Render Menu Grid
+    function renderMenu() {
+      let html = "";
+      let totalVisible = 0;
+
+      MENU_DATA.forEach(section => {
+        if (activeCategory !== "All" && section.category !== activeCategory) return;
+
+        const filteredItems = section.items.filter(item => {
+          if (vegOnly && !item.veg) return false;
+          if (searchQuery) {
+            const haystack = `${item.name} ${item.desc} ${section.category}`.toLowerCase();
+            if (!haystack.includes(searchQuery)) return false;
+          }
+          return true;
+        });
+
+        if (!filteredItems.length) return;
+        totalVisible += filteredItems.length;
+
+        html += `
+          <section class="mb-9">
+            <div class="flex items-baseline justify-between border-b border-gold/20 pb-2.5 mb-4">
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-goldSoft">${section.category}</h2>
+              <span class="text-xs text-[#9eb3aa] uppercase tracking-wider">${section.page}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${filteredItems.map(item => {
+                const vIdx = selectedVariants[item.id] ?? 0;
+                const activeVar = item.variants[vIdx];
+                const key = getCartKey(item.id, vIdx);
+                const qty = cart[key]?.qty || 0;
+
+                const variantsHtml = item.variants.length > 1
+                  ? `<div class="flex flex-wrap gap-1.5 mt-3">
+                      ${item.variants.map((v, idx) => {
+                        const vActive = idx === vIdx;
+                        const vClasses = vActive
+                          ? "bg-gold/20 border-gold text-goldSoft font-semibold"
+                          : "bg-white/5 border-white/10 text-[#9eb3aa] hover:border-gold/40 hover:text-white";
+                        return `
+                          <button type="button" class="variant-btn text-[11px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${vClasses}" data-item="${item.id}" data-vidx="${idx}">
+                            ${v.label} · ₹${v.price}
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>`
+                  : "";
+
+                const actionHtml = qty === 0
+                  ? `<button type="button" class="bg-gradient-to-br from-gold to-[#b99124] hover:brightness-110 active:scale-95 text-emeraldDeep rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer" data-add="${item.id}" data-vidx="${vIdx}">+ Add</button>`
+                  : `<div class="inline-flex items-center gap-2.5 bg-emeraldElevated border border-gold rounded-xl px-2 py-1">
+                      <button type="button" class="text-goldSoft font-bold w-5 h-5 flex items-center justify-center cursor-pointer" data-dec="${item.id}" data-vidx="${vIdx}">−</button>
+                      <span class="text-xs font-bold min-w-[14px] text-center text-white">${qty}</span>
+                      <button type="button" class="text-goldSoft font-bold w-5 h-5 flex items-center justify-center cursor-pointer" data-inc="${item.id}" data-vidx="${vIdx}">+</button>
+                    </div>`;
+
+                return `
+                  <article class="bg-emeraldCard hover:bg-emeraldHover border border-gold/15 hover:border-gold/40 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5">
+                    <div>
+                      <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2">
+                          <span class="diet-dot mt-1 ${item.veg ? "text-green-500" : "text-red-500"}"></span>
+                          <div>
+                            <h3 class="text-sm sm:text-[15px] font-semibold text-white leading-snug">${item.name}</h3>
+                            <p class="text-xs text-[#9eb3aa] mt-1">${item.desc}</p>
+                          </div>
+                        </div>
+                        <div class="text-sm sm:text-base font-bold text-goldSoft whitespace-nowrap">₹${activeVar.price}</div>
+                      </div>
+                      ${variantsHtml}
+                    </div>
+                    <div class="flex items-center justify-between pt-2.5 border-t border-dashed border-white/10">
+                      <span class="text-[11px] text-[#7c958a]">${item.veg ? "Pure Veg" : "Non-Veg"} · ${activeVar.label}</span>
+                      ${actionHtml}
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      menuContainer.innerHTML = totalVisible
+        ? html
+        : `<div class="text-center py-14 px-4 text-[#9eb3aa] text-sm">No dishes match your filter. Try clearing your search or Veg Only toggle.</div>`;
+    }
+
+    // Delegate Menu Click Events
+    menuContainer.addEventListener("click", (e) => {
+      const vBtn = e.target.closest(".variant-btn");
+      if (vBtn) {
+        selectedVariants[vBtn.dataset.item] = Number(vBtn.dataset.vidx);
+        renderMenu();
+        return;
+      }
+
+      const addBtn = e.target.closest("[data-add]");
+      if (addBtn) {
+        updateCart(findItemById(addBtn.dataset.add), Number(addBtn.dataset.vidx), 1);
+        return;
+      }
+
+      const incBtn = e.target.closest("[data-inc]");
+      if (incBtn) {
+        updateCart(findItemById(incBtn.dataset.inc), Number(incBtn.dataset.vidx), 1);
+        return;
+      }
+
+      const decBtn = e.target.closest("[data-dec]");
+      if (decBtn) {
+        updateCart(findItemById(decBtn.dataset.dec), Number(decBtn.dataset.vidx), -1);
+      }
+    });
+
+    // Render Floating Cart Bar & Drawer Content
+    function renderCartUI() {
+      const entries = Object.entries(cart);
+      let count = 0;
+      let total = 0;
+
+      entries.forEach(([, entry]) => {
+        count += entry.qty;
+        total += entry.qty * entry.variant.price;
+      });
+
+      if (count > 0) {
+        cartBar.classList.remove("translate-y-32");
+        cartBar.classList.add("translate-y-0");
+      } else {
+        cartBar.classList.add("translate-y-32");
+        cartBar.classList.remove("translate-y-0");
+      }
+
+      cartCountLabel.textContent = `${count} ${count === 1 ? "item" : "items"} selected`;
+      cartTotalLabel.textContent = `₹${total.toLocaleString("en-IN")} · ${selectedTable}`;
+      drawerTotal.textContent = `₹${total.toLocaleString("en-IN")}`;
+      drawerTableName.textContent = selectedTable;
+
+      if (!entries.length) {
+        cartItemsList.innerHTML = `<div class="text-center py-8 text-[#9eb3aa] text-sm">Your cart is empty.</div>`;
+        closeCartDrawer();
+        return;
+      }
+
+      cartItemsList.innerHTML = entries.map(([key, entry]) => `
+        <div class="flex items-center justify-between gap-3 py-3 border-b border-white/10 last:border-b-0">
+          <div>
+            <div class="text-sm font-semibold text-white">${entry.item.name}</div>
+            <div class="text-xs text-[#9eb3aa]">${entry.variant.label} · ₹${entry.variant.price} each</div>
+          </div>
+          <div class="inline-flex items-center gap-2.5 bg-emeraldElevated border border-gold rounded-xl px-2 py-1">
+            <button type="button" class="text-goldSoft font-bold w-5 h-5 flex items-center justify-center cursor-pointer" data-cart-dec="${key}">−</button>
+            <span class="text-xs font-bold min-w-[14px] text-center text-white">${entry.qty}</span>
+            <button type="button" class="text-goldSoft font-bold w-5 h-5 flex items-center justify-center cursor-pointer" data-cart-inc="${key}">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    cartItemsList.addEventListener("click", (e) => {
+      const inc = e.target.closest("[data-cart-inc]");
+      if (inc) {
+        const [id, vIdx] = inc.dataset.cartInc.split("_");
+        updateCart(findItemById(id), Number(vIdx), 1);
+        return;
+      }
+      const dec = e.target.closest("[data-cart-dec]");
+      if (dec) {
+        const [id, vIdx] = dec.dataset.cartDec.split("_");
+        updateCart(findItemById(id), Number(vIdx), -1);
+      }
+    });
+
+    // Drawer Open / Close
+    function openCartDrawer() {
+      drawerBackdrop.classList.remove("opacity-0", "pointer-events-none");
+      drawerBackdrop.classList.add("opacity-100", "pointer-events-auto");
+      cartDrawer.classList.remove("translate-y-full");
+      cartDrawer.classList.add("translate-y-0");
+      cartDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCartDrawer() {
+      drawerBackdrop.classList.add("opacity-0", "pointer-events-none");
+      drawerBackdrop.classList.remove("opacity-100", "pointer-events-auto");
+      cartDrawer.classList.add("translate-y-full");
+      cartDrawer.classList.remove("translate-y-0");
+      cartDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    cartBar.addEventListener("click", openCartDrawer);
+    closeDrawer.addEventListener("click", closeCartDrawer);
+    drawerBackdrop.addEventListener("click", closeCartDrawer);
+
+    // WhatsApp Order Checkout
+    whatsappBtn.addEventListener("click", () => {
+      const entries = Object.values(cart);
+      if (!entries.length) return;
+
+      let total = 0;
+      const lines = entries.map(e => {
+        const sub = e.qty * e.variant.price;
+        total += sub;
+        return `• ${e.item.name} (${e.variant.label}) × ${e.qty} = ₹${sub}`;
+      });
+
+      const note = orderNote.value.trim();
+      const message = [
+        `*Greenpark River View Restaurant — New Order*`,
+        `Dining Area: *${selectedTable}*`,
+        ``,
+        ...lines,
+        ``,
+        `*Estimated Total: ₹${total.toLocaleString("en-IN")}*`,
+        note ? `Note: ${note}` : ""
+      ].filter(Boolean).join("\n");
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    });
+
+    // Initialize App
+    updateTableChipsUI();
+    renderCategories();
+    renderMenu();
+  </script>
+</body>
+</html>
+```
